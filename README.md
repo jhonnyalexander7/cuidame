@@ -1,4 +1,4 @@
-# Cuídame (antes MediRecuerda)
+# Cuídame 
 
 Aplicación móvil y panel web para ayudar a adultos mayores con tratamientos continuos a recordar sus tomas, citas médicas y resurtidos en coordinación con cuidadores y una farmacia aliada.
 
