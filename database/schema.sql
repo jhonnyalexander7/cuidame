@@ -65,11 +65,19 @@ CREATE TABLE IF NOT EXISTS patient_medications (
     dosage_label VARCHAR(80) NOT NULL,         -- ej. "1 pastilla"
     units_per_dose NUMERIC(6,2) NOT NULL DEFAULT 1 CHECK (units_per_dose > 0),
     doses_per_day INTEGER NOT NULL DEFAULT 1 CHECK (doses_per_day BETWEEN 1 AND 12),
-    schedule_times TEXT[] NOT NULL,            -- ej. ARRAY['08:00', '20:00']
     friendly_indication VARCHAR(200),          -- ej. "Para el azúcar, tomar con comida"
     active BOOLEAN NOT NULL DEFAULT TRUE,
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+-- 4b. Horarios individuales por medicamento (cumple 1FN: un único valor atómico por fila)
+CREATE TABLE IF NOT EXISTS medication_schedules (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    medication_id UUID NOT NULL REFERENCES patient_medications(id) ON DELETE CASCADE,
+    scheduled_time TIME NOT NULL,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    UNIQUE (medication_id, scheduled_time)
 );
 
 -- 5. Registro diario de tomas (para adherencia y escalamiento al cuidador)
@@ -182,6 +190,7 @@ CREATE INDEX IF NOT EXISTS idx_appointments_patient_date ON appointments(patient
 ALTER TABLE users ENABLE ROW LEVEL SECURITY;
 ALTER TABLE patient_links ENABLE ROW LEVEL SECURITY;
 ALTER TABLE patient_medications ENABLE ROW LEVEL SECURITY;
+ALTER TABLE medication_schedules ENABLE ROW LEVEL SECURITY;
 ALTER TABLE dose_logs ENABLE ROW LEVEL SECURITY;
 ALTER TABLE refills ENABLE ROW LEVEL SECURITY;
 ALTER TABLE refill_requests ENABLE ROW LEVEL SECURITY;

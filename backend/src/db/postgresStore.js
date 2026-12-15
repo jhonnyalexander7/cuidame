@@ -122,9 +122,17 @@ export function createPostgresStore(connectionString) {
 
     async getMedications(patientId) {
       const { rows } = await pool.query(
-        `SELECT * FROM patient_medications
-         WHERE patient_id = $1 AND active = TRUE
-         ORDER BY created_at DESC`,
+        `SELECT pm.*,
+                COALESCE(
+                  ARRAY_AGG(TO_CHAR(ms.scheduled_time, 'HH24:MI') ORDER BY ms.scheduled_time)
+                  FILTER (WHERE ms.id IS NOT NULL),
+                  ARRAY[]::TEXT[]
+                ) AS schedule_times
+         FROM patient_medications pm
+         LEFT JOIN medication_schedules ms ON ms.medication_id = pm.id
+         WHERE pm.patient_id = $1 AND pm.active = TRUE
+         GROUP BY pm.id
+         ORDER BY pm.created_at DESC`,
         [patientId]
       );
       return rows;
@@ -132,31 +140,59 @@ export function createPostgresStore(connectionString) {
 
     async getMedicationById(medicationId) {
       const { rows } = await pool.query(
-        'SELECT * FROM patient_medications WHERE id = $1 LIMIT 1',
+        `SELECT pm.*,
+                COALESCE(
+                  ARRAY_AGG(TO_CHAR(ms.scheduled_time, 'HH24:MI') ORDER BY ms.scheduled_time)
+                  FILTER (WHERE ms.id IS NOT NULL),
+                  ARRAY[]::TEXT[]
+                ) AS schedule_times
+         FROM patient_medications pm
+         LEFT JOIN medication_schedules ms ON ms.medication_id = pm.id
+         WHERE pm.id = $1
+         GROUP BY pm.id
+         LIMIT 1`,
         [medicationId]
       );
       return rows[0] || null;
     },
 
     async createMedication(med) {
-      const { rows } = await pool.query(
-        `INSERT INTO patient_medications (
-          patient_id, registered_by, name, dosage_label, units_per_dose,
-          doses_per_day, schedule_times, friendly_indication
-        ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
-        RETURNING *`,
-        [
-          med.patientId,
-          med.registeredBy,
-          med.name,
-          med.dosageLabel,
-          med.unitsPerDose,
-          med.dosesPerDay,
-          med.scheduleTimes,
-          med.friendlyIndication || null,
-        ]
-      );
-      return rows[0];
+      const client = await pool.connect();
+      try {
+        await client.query('BEGIN');
+        const { rows } = await client.query(
+          `INSERT INTO patient_medications (
+            patient_id, registered_by, name, dosage_label, units_per_dose,
+            doses_per_day, friendly_indication
+          ) VALUES ($1, $2, $3, $4, $5, $6, $7)
+          RETURNING *`,
+          [
+            med.patientId,
+            med.registeredBy,
+            med.name,
+            med.dosageLabel,
+            med.unitsPerDose,
+            med.dosesPerDay,
+            med.friendlyIndication || null,
+          ]
+        );
+        const created = rows[0];
+        for (const timeStr of med.scheduleTimes || []) {
+          await client.query(
+            `INSERT INTO medication_schedules (medication_id, scheduled_time)
+             VALUES ($1, $2::time)
+             ON CONFLICT (medication_id, scheduled_time) DO NOTHING`,
+            [created.id, timeStr]
+          );
+        }
+        await client.query('COMMIT');
+        return { ...created, schedule_times: med.scheduleTimes || [] };
+      } catch (err) {
+        await client.query('ROLLBACK');
+        throw err;
+      } finally {
+        client.release();
+      }
     },
 
     async getDoseLogsForDate(patientId, dateIso) {
