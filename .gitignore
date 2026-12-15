@@ -1,0 +1,10 @@
+﻿node_modules/
+.env
+backend/.data/
+frontend/www/
+frontend/dist/
+frontend/.angular/
+frontend/android/
+frontend/ios/
+*.log
+HANDOFF_CLAUDE.md

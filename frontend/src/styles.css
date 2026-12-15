@@ -1,0 +1,65 @@
+:root {
+  --ion-color-primary: #0f766e;
+  --ion-color-primary-rgb: 15, 118, 110;
+  --ion-color-primary-contrast: #ffffff;
+  --ion-color-secondary: #1d4ed8;
+  --ion-color-success: #15803d;
+  --ion-color-warning: #b45309;
+  --ion-color-danger: #b91c1c;
+  --ion-background-color: #f8fafc;
+  --ion-text-color: #0f172a;
+}
+
+body {
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  background: #f8fafc;
+}
+
+.senior-title {
+  font-size: 1.65rem;
+  font-weight: 800;
+  line-height: 1.25;
+  color: #0f172a;
+}
+
+.senior-subtitle {
+  font-size: 1.15rem;
+  color: #334155;
+  line-height: 1.4;
+}
+
+.senior-card {
+  border-radius: 16px;
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.08);
+  border: 1px solid #e2e8f0;
+}
+
+.senior-action-btn {
+  min-height: 54px;
+  font-size: 1.1rem;
+  font-weight: 700;
+  --border-radius: 12px;
+}
+
+.badge-pill {
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.badge-taken {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.badge-missed {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+.badge-pending {
+  background: #fef3c7;
+  color: #92400e;
+}

@@ -1,0 +1,15 @@
+name: Cuidame Daily Refill and Missed Dose Checks
+
+on:
+  schedule:
+    - cron: '0 13 * * *' # 09:00 AM hora República Dominicana (UTC-4)
+  workflow_dispatch:
+
+jobs:
+  trigger-checks:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Run daily checks on Render API
+        run: |
+          curl -f -X POST "${{ secrets.CUIDAME_API_URL }}/api/jobs/daily-checks" \
+            -H "x-cron-secret: ${{ secrets.CUIDAME_CRON_SECRET }}"
