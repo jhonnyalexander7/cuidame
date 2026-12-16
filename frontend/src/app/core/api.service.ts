@@ -1,5 +1,6 @@
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
+import { Capacitor } from '@capacitor/core';
 import { Preferences } from '@capacitor/preferences';
 import { firstValueFrom } from 'rxjs';
 import {
@@ -13,6 +14,10 @@ import {
   UserRole,
 } from './models';
 
+// Cambia esta URL por la de tu backend desplegado (Render), sin barra final
+const PRODUCTION_API_URL = 'https://TU-BACKEND.onrender.com/api';
+const LOCAL_API_URL = 'http://localhost:3000/api';
+
 const TOKEN_KEY = 'cuidame_token';
 const USER_KEY = 'cuidame_user';
 const TODAY_CACHE_PREFIX = 'cuidame_today_';
@@ -20,8 +25,8 @@ const TODAY_CACHE_PREFIX = 'cuidame_today_';
 @Injectable({ providedIn: 'root' })
 export class ApiService {
   private http = inject(HttpClient);
-  // En desarrollo local apunta al backend Express; en producción reemplazar por la URL de Render
-  readonly apiUrl = 'http://localhost:3000/api';
+  // En el APK (plataforma nativa) usa el backend desplegado; en el navegador usa el local
+  readonly apiUrl = Capacitor.isNativePlatform() ? PRODUCTION_API_URL : LOCAL_API_URL;
 
   private cachedToken: string | null = null;
   private cachedUser: AuthUser | null = null;

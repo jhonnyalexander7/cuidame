@@ -33,3 +33,30 @@ cd frontend
 npm install
 npm start
 ```
+
+## Estado de la versión beta (Semana 6)
+
+Historias de usuario: 5 completas (HU-01, HU-02, HU-04, HU-05, HU-06) y 2 parciales (HU-03: falta editar y eliminar; HU-07: las citas funcionan, pero la ficha de salud y las mediciones solo existen en el API, sin pantalla).
+
+### Generar el APK
+```bash
+cd frontend
+npm run build
+npx cap add android   # solo la primera vez
+npx cap sync android
+npx cap open android  # compilar el APK desde Android Studio
+```
+Antes de compilar, `apiUrl` en `frontend/src/app/core/api.service.ts` debe apuntar al backend desplegado, no a `localhost`.
+
+### Pruebas del backend
+```bash
+cd backend
+npm test
+```
+
+### Bugs conocidos
+1. Crítico: la app apunta a `localhost:3000`; en un teléfono no conecta con el servidor.
+2. Medio: no se pueden editar ni eliminar medicamentos ni citas.
+3. Medio: las notificaciones push remotas requieren `FCM_SERVER_KEY`.
+4. Medio: sin `DATABASE_URL` los datos se guardan en un JSON local que se pierde al reiniciar un servidor en la nube.
+5. Medio: la ficha de salud y las mediciones de presión/glucosa no tienen pantalla en la app.
