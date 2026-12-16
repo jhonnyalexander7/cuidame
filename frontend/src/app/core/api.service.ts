@@ -15,7 +15,7 @@ import {
 } from './models';
 
 // Cambia esta URL por la de tu backend desplegado (Render), sin barra final
-const PRODUCTION_API_URL = 'https://TU-BACKEND.onrender.com/api';
+const PRODUCTION_API_URL = 'https://cuidame-ub2t.onrender.com/api';
 const LOCAL_API_URL = 'http://localhost:3000/api';
 
 const TOKEN_KEY = 'cuidame_token';
