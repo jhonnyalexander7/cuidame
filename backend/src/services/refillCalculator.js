@@ -53,7 +53,9 @@ export function calculateEstimatedRefill({
 export function getDaysUntil(targetDateIso, referenceDate = new Date()) {
   const refIso = referenceDate.toISOString().slice(0, 10);
   const start = new Date(`${refIso}T00:00:00.000Z`);
-  const end = new Date(`${targetDateIso.slice(0, 10)}T00:00:00.000Z`);
+  const targetIso =
+    targetDateIso instanceof Date ? targetDateIso.toISOString() : String(targetDateIso);
+  const end = new Date(`${targetIso.slice(0, 10)}T00:00:00.000Z`);
   return Math.round((end.getTime() - start.getTime()) / (1000 * 60 * 60 * 24));
 }
 

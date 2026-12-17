@@ -1,6 +1,9 @@
 import pg from 'pg';
 
-const { Pool } = pg;
+const { Pool, types } = pg;
+
+// Las columnas DATE (OID 1082) se devuelven como texto 'YYYY-MM-DD' y no como objeto Date
+types.setTypeParser(1082, (value) => value);
 
 export function createPostgresStore(connectionString) {
   const pool = new Pool({

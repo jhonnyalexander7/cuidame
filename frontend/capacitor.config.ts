@@ -1,7 +1,7 @@
 import type { CapacitorConfig } from '@capacitor/cli';
 
 const config: CapacitorConfig = {
-  appId: 'do.uapa.cuidame',
+  appId: 'com.uapa.cuidame',
   appName: 'Cuídame',
   webDir: 'www/browser',
   plugins: {
