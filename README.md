@@ -46,7 +46,7 @@ npx cap add android   # solo la primera vez
 npx cap sync android
 npx cap open android  # compilar el APK desde Android Studio
 ```
-Antes de compilar, `apiUrl` en `frontend/src/app/core/api.service.ts` debe apuntar al backend desplegado, no a `localhost`.
+El APK usa el backend desplegado (`PRODUCTION_API_URL` en `frontend/src/app/core/api.service.ts`); en el navegador usa `localhost`.
 
 ### Pruebas del backend
 ```bash
@@ -55,8 +55,8 @@ npm test
 ```
 
 ### Bugs conocidos
-1. Crítico: la app apunta a `localhost:3000`; en un teléfono no conecta con el servidor.
+1. Crítico (resuelto): la app apuntaba a `localhost:3000`; ahora usa el backend en Render.
 2. Medio: no se pueden editar ni eliminar medicamentos ni citas.
 3. Medio: las notificaciones push remotas requieren `FCM_SERVER_KEY`.
-4. Medio: sin `DATABASE_URL` los datos se guardan en un JSON local que se pierde al reiniciar un servidor en la nube.
+4. Medio (resuelto en producción, el backend usa Supabase): sin `DATABASE_URL` los datos se guardan en un JSON local que se pierde al reiniciar un servidor en la nube.
 5. Medio: la ficha de salud y las mediciones de presión/glucosa no tienen pantalla en la app.
